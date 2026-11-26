@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>חתימה דיגיטלית — תעודות משלוח | יוחנן ליפשיץ ושות' בע"מ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Assistant:wght@300;400;600;700&family=Frank+Ruhl+Libre:wght@500;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg-page: #fdfcfb;
+      --bg-card: #ffffff;
+      --pink-soft: #fdf2f5;
+      --pink-accent: #f4d6df;
+      --pink-hover: #ecc1ce;
+      --gold-border: #d8c29d;
+      --gold-dark: #a68959;
+      --text-main: #2c2c2c;
+      --text-muted: #6b6b6b;
+      --border-light: #ece7e1;
+      --shadow-soft: 0 8px 28px rgba(44, 44, 44, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Assistant', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding: 20px;
+    }
+
+    .bsd {
+      text-align: right;
+      font-weight: 700;
+      font-size: 15px;
+      color: var(--text-main);
+      margin-bottom: 8px;
+      letter-spacing: 0.5px;
+    }
+
+    .app-header {
+      max-width: 1380px;
+      margin: 0 auto 24px auto;
+      background: var(--bg-card);
+      border: 1px solid var(--gold-border);
+      border-radius: 14px;
+      padding: 18px 26px;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .header-title h1 {
+      font-family: 'Frank Ruhl Libre', serif;
+      font-size: 24px;
+      color: var(--text-main);
+      font-weight: 700;
+    }
+
+    .header-title p {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      font-family: 'Assistant', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--gold-border);
+      background: #fff;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: var(--pink-soft);
+      border-color: var(--gold-dark);
+    }
+
+    .btn-primary {
+      background: var(--pink-accent);
+      border-color: var(--gold-border);
+      color: var(--text-main);
+    }
+
+    .btn-primary:hover {
+      background: var(--pink-hover);
+    }
+
+    .btn-whatsapp {
+      background: #effaf3;
+      border-color: #9ed9b5;
+      color: #175c32;
+    }
+
+    .btn-whatsapp:hover {
+      background: #dff3e7;
+    }
+
+    .btn-email {
+      background: #f4f7fc;
+      border-color: #b8cae8;
+      color: #1f447a;
+    }
+
+    .btn-email:hover {
+      background: #e6eef9;
+    }
+
+    .btn-danger {
+      color: #9e2a2b;
+      border-color: #e6b8b8;
+    }
+
+    .btn-danger:hover {
+      background: #fdf0f0;
+    }
+
+    .main-grid {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .panel-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* אזור תצוגת תעודת המשלוח */
+    .doc-stage-wrapper {
+      background: #f6f4f0;
+      border: 1px dashed var(--gold-border);
+      border-radius: 12px;
+      padding: 18px;
+      overflow: auto;
+      display: flex;
+      justify-content: center;
+    }
+
+    #documentPaper {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      min-height: 820px;
+      background: #ffffff;
+      border: 1px solid #d9d9d9;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.06);
+      padding: 28px 32px;
+      color: #1c1c1c;
+      user-select: none;
+    }
+
+    /* תצוגת קובץ PDF / תמונה שהועלה */
+    #uploadedMediaLayer {
+      display: none;
+      width: 100%;
+    }
+
+    #uploadedMediaLayer canvas,
+    #uploadedMediaLayer img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* תבנית תעודת משלוח יוחנן ליפשיץ */
+    .lifshitz-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid #2c2c2c;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .lifshitz-company h2 {
+      font-size: 21px;
+      font-weight: 700;
+    }
+
+    .lifshitz-company p {
+      font-size: 13px;
+      color: #444;
+    }
+
+    .lifshitz-doc-meta {
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .lifshitz-doc-meta strong {
+      font-size: 16px;
+      display: block;
+    }
+
+    .customer-box {
+      display: flex;
+      justify-content: space-between;
+      background: #fafafa;
+      border: 1px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .customer-box input {
+      border: none;
+      border-bottom: 1px dashed #bbb;
+      background: transparent;
+      font-family: 'Assistant', sans-serif;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1c1c1c;
+      padding: 2px 4px;
+      width: 190px;
+    }
+
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    .items-table th {
+      background: #f2f2f2;
+      border: 1px solid #ccc;
+      padding: 7px 8px;
+      text-align: right;
+      font-weight: 700;
+    }
+
+    .items-table td {
+      border: 1px solid #dcdcdc;
+      padding: 6px 8px;
+    }
+
+    .lifshitz-footer-meta {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      font-size: 12.5px;
+      border-top: 1px solid #ccc;
+      padding-top: 12px;
+      margin-top: 16px;
+    }
+
+    .lifshitz-address {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px dashed #ccc;
+      font-size: 12px;
+      color: #555;
+      text-align: center;
+    }
+
+    .signature-box-on-doc {
+      margin-top: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-top: 14px;
+    }
+
+    .sig-line {
+      width: 240px;
+      border-top: 1px solid #333;
+      text-align: center;
+      font-size: 13px;
+      padding-top: 4px;
+      color: #444;
+    }
+
+    /* שכבת החתימה הנגררת על גבי המסמך */
+    #draggableSignature {
+      position: absolute;
+      bottom: 85px;
+      left: 45px;
+      width: 210px;
+      height: 85px;
+      border: 1.5px dashed transparent;
+      border-radius: 8px;
+      cursor: move;
+      display: none;
+      z-index: 20;
+      touch-action: none;
+    }
+
+    #draggableSignature:hover,
+    #draggableSignature.dragging {
+      border-color: var(--gold-dark);
+      background: rgba(253, 242, 245, 0.35);
+    }
+
+    #draggableSignature img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+    }
+
+    .drag-hint {
+      position: absolute;
+      top: -20px;
+      right: 0;
+      background: var(--text-main);
+      color: #fff;
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+    }
+
+    #draggableSignature:hover .drag-hint {
+      opacity: 1;
+    }
+
+    /* משטח החתימה בצד שמאל */
+    .pad-container {
+      background: #ffffff;
+      border: 2px solid var(--gold-border);
+      border-radius: 12px;
+      overflow: hidden;
+      position: relative;
+      height: 210px;
+      margin-bottom: 12px;
+      touch-action: none;
+    }
+
+    #signatureCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    .pad-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #b5afa6;
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .field-group input {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      font-family: 'Assistant', sans-serif;
+      font-size: 14px;
+    }
+
+    .field-group input:focus {
+      outline: none;
+      border-color: var(--gold-dark);
+    }
+
+    .share-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    /* ארכיון */
+    .archive-section {
+      max-width: 1380px;
+      margin: 24px auto 0 auto;
+    }
+
+    .archive-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .archive-card {
+      border: 1px solid var(--border-light);
+      border-radius: 12px;
+      padding: 14px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .archive-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .archive-card-header h4 {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .archive-card-header span {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .archive-card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .archive-card-actions .btn {
+      padding: 6px 10px;
+      font-size: 12.5px;
+      flex: 1;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #2c2c2c;
+      color: #fff;
+      padding: 11px 22px;
+      border-radius: 30px;
+      font-size: 14px;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 9999;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #documentPaper, #documentPaper * {
+        visibility: visible;
+      }
+      #documentPaper {
+        position: fixed;
+        inset: 0;
+        border: none;
+        box-shadow: none;
+        max-width: 100%;
+      }
+      .drag-hint {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="bsd">בס״ד</div>
+
+  <header class="app-header">
+    <div class="header-title">
+      <h1>החתמה דיגיטלית — תעודות משלוח</h1>
+      <p>יוחנן ליפשיץ ושות' בע"מ | טעינה מחשבשבת, החתמה ישירה, שמירה וגיבוי במייל ובוואטסאפ</p>
+    </div>
+    <div class="header-actions">
+      <label class="btn btn-primary" for="fileInput">
+        📄 טען תעודת משלוח (PDF / תמונה)
+      </label>
+      <input type="file" id="fileInput" accept=".pdf,image/*" hidden />
+      <button class="btn" id="resetTemplateBtn">תבנית יוחנן ליפשיץ (דוגמה)</button>
+    </div>
+  </header>
+
+  <main class="main-grid">
+    <!-- צד ימין: תצוגת תעודת המשלוח -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>תצוגת תעודת משלוח (ניתן לגרור את החתימה למיקום הרצוי)</span>
+        <span id="docBadge" style="font-size:13px; color:var(--gold-dark); font-weight:600;">תבנית מוכנה</span>
+      </div>
+
+      <div class="doc-stage-wrapper">
+        <div id="documentPaper">
+          <!-- שכבת קובץ PDF / תמונה שהועלה -->
+          <div id="uploadedMediaLayer">
+            <canvas id="pdfRenderCanvas"></canvas>
+            <img id="uploadedImagePreview" alt="תעודת משלוח" style="display:none;" />
+          </div>
+
+          <!-- תבנית מובנית של יוחנן ליפשיץ ושות' בע"מ -->
+          <div id="builtinTemplateLayer">
+            <div class="lifshitz-header">
+              <div class="lifshitz-company">
+                <div style="font-size:12px; font-weight:700; margin-bottom:2px;">בס״ד</div>
+                <h2>יוחנן ליפשיץ ושות' בע"מ</h2>
+                <p>יצור, יבוא ושיווק מוצרי חשמל | ח.פ. 510433840</p>
+              </div>
+              <div class="lifshitz-doc-meta">
+                <strong>תעודת משלוח מס' <span id="tplDocNum">666310</span></strong>
+                <span>ע.מ. 308477975</span><br />
+                <span>תאריך: <span id="tplDate">26/11/2026</span></span>
+              </div>
+            </div>
+
+            <div class="customer-box">
+              <div>
+                <strong>לכבוד:</strong>
+                <input type="text" id="tplCustomer" value="יחיאב עפארי" /><br />
+                <span style="font-size:13px; color:#555;">חיים תורן 23/3, ירושלים</span>
+              </div>
+              <div style="text-align:left; font-size:13px;">
+                <div>מפתח: 20243</div>
+                <div>מזהה: 808868</div>
+                <div>מחסן: 1 | סוכן: 0</div>
+              </div>
+            </div>
+
+            <table class="items-table">
+              <thead>
+                <tr>
+                  <th style="width:40px;">מס'</th>
+                  <th style="width:110px;">מפתח פריט</th>
+                  <th>שם פריט</th>
+                  <th style="width:75px;">כמות</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>999</td><td>פלורלד T8-10W60 סמ פיליפס</td><td>60.00</td></tr>
+                <tr><td>2</td><td>140/60008</td><td>קופסה ניסקו אופיס 8 מודול ללא אביזרים</td><td>4.00</td></tr>
+                <tr><td>3</td><td>140/69001</td><td>זוג שקע כח לאופיס ניסקו</td><td>9.00</td></tr>
+                <tr><td>4</td><td>140/69008</td><td>מתאם גוויס לניסקו אופיס</td><td>4.00</td></tr>
+                <tr><td>5</td><td>006/32520</td><td>סרט בידוד 20 מטר</td><td>20.00</td></tr>
+                <tr><td>6</td><td>212/800105386</td><td>גישור מוברג מבודד 4 קטבים /2.54WQV</td><td>4.00</td></tr>
+                <tr><td>7</td><td>032/602500</td><td>סוללת כפתור 2025 ליטיום</td><td>4.00</td></tr>
+                <tr><td>8</td><td>135/115002</td><td>סוללה דורסל LR1 -141.5V C</td><td>4.00</td></tr>
+                <tr><td>9</td><td>132/eh109</td><td>שעון שבת יומי רחב הגר</td><td>1.00</td></tr>
+              </tbody>
+            </table>
+
+            <div class="lifshitz-footer-meta">
+              <div><strong>מפיק:</strong> צביקה נחום</div>
+              <div><strong>מנהל סניף:</strong> ___________</div>
+              <div>פטור מלא מניכוי מס במקור</div>
+            </div>
+
+            <div class="signature-box-on-doc">
+              <div class="sig-line">חתימת המאשר / המחסן</div>
+              <div class="sig-line">חתימת מקבל הסחורה וחותמת</div>
+            </div>
+
+            <div class="lifshitz-address">
+              רח' בית הדפוס 24 גבעת שאול ירושלים, מיקוד 9134302, ת.ד. 34401 | טל': 02-6523081, 02-5523080 | דוא"ל: lif2007@lifshitz-ltd.co.il<br />
+              הופק ע"י חשבשבת ERP
+            </div>
+          </div>
+
+          <!-- שכבת חתימה צפה ונגררת -->
+          <div id="draggableSignature" title="גרור למקום הרצוי על התעודה">
+            <span class="drag-hint">גרור למיקום</span>
+            <img id="sigOverlayImg" alt="חתימה" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- צד שמאל: משטח חתימה ישיר ושיתוף -->
+    <section class="panel">
+      <div class="panel-title">
+        <span>משטח חתימה דיגיטלי</span>
+        <button class="btn" id="clearSigBtn" style="padding:5px 12px; font-size:13px;">נקה חתימה</button>
+      </div>
+
+      <div class="pad-container" id="padContainer">
+        <div class="pad-placeholder" id="padPlaceholder">חתום כאן ישירות עם העט או האצבע</div>
+        <canvas id="signatureCanvas"></canvas>
+      </div>
+
+      <div class="form-row">
+        <div class="field-group">
+          <label>מספר תעודת משלוח</label>
+          <input type="text" id="metaDocNum" value="666310" />
+        </div>
+        <div class="field-group">
+          <label>שם הלקוח / מקבל</label>
+          <input type="text" id="metaCustomer" value="יחיאב עפארי" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field-group">
+          <label>טלפון לשליחה בוואטסאפ (אופציונלי)</label>
+          <input type="tel" id="metaPhone" placeholder="לדוגמה: 050-1234567" />
+        </div>
+        <div class="field-group">
+          <label>מייל לגיבוי / לקוח</label>
+          <input type="email" id="metaEmail" value="lif2007@lifshitz-ltd.co.il" />
+        </div>
+      </div>
+
+      <!-- כפתורי שיתוף בולטים -->
+      <div class="share-grid">
+        <button class="btn btn-whatsapp" id="shareWhatsappBtn">
+          💬 שתף בוואטסאפ (גיבוי / לקוח)
+        </button>
+        <button class="btn btn-email" id="shareGmailBtn">
+          ✉️ שלח גיבוי ב-Gmail
+        </button>
+      </div>
+
+      <div class="action-stack">
+        <button class="btn btn-primary" id="saveArchiveBtn" style="padding:12px; font-size:15px;">
+          ✅ אשר חתימה ושמור בארכיון המקומי
+        </button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <button class="btn" id="downloadPngBtn">⬇️ הורד כתמונה (PNG)</button>
+          <button class="btn" id="printPdfBtn">🖨️ הדפס / שמור כ-PDF</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ארכיון תעודות חתומות -->
+  <section class="panel archive-section">
+    <div class="panel-title">
+      <span>ארכיון תעודות משלוח חתומות (<span id="archiveCount">0</span>)</span>
+      <span style="font-size:13px; color:var(--text-muted);">נשמר מקומית בדפדפן</span>
+    </div>
+    <div class="archive-list" id="archiveList"></div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+    }
+
+    const sigCanvas = document.getElementById('signatureCanvas');
+    const sigCtx = sigCanvas.getContext('2d');
+    const padContainer = document.getElementById('padContainer');
+    const padPlaceholder = document.getElementById('padPlaceholder');
+    const draggableSig = document.getElementById('draggableSignature');
+    const sigOverlayImg = document.getElementById('sigOverlayImg');
+    const documentPaper = document.getElementById('documentPaper');
+
+    const metaDocNum = document.getElementById('metaDocNum');
+    const metaCustomer = document.getElementById('metaCustomer');
+    const metaPhone = document.getElementById('metaPhone');
+    const metaEmail = document.getElementById('metaEmail');
+
+    let isDrawing = false;
+    let hasSignature = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3200);
+    }
+
+    // התאמת רזולוציית משטח החתימה ללא איבוד ציור קיים
+    function resizeSignatureCanvas() {
+      const rect = padContainer.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const dpr = window.devicePixelRatio || 1;
+      const tempData = hasSignature ? sigCanvas.toDataURL() : null;
+
+      sigCanvas.width = rect.width * dpr;
+      sigCanvas.height = rect.height * dpr;
+      sigCtx.scale(dpr, dpr);
+      sigCtx.lineCap = 'round';
+      sigCtx.lineJoin = 'round';
+      sigCtx.strokeStyle = '#14213d';
+      sigCtx.lineWidth = 2.6;
+
+      if (tempData) {
+        const img = new Image();
+        img.onload = () => sigCtx.drawImage(img, 0, 0, rect.width, rect.height);
+        img.src = tempData;
+      }
+    }
+
+    window.addEventListener('resize', resizeSignatureCanvas);
+    setTimeout(resizeSignatureCanvas, 50);
+
+    function getPos(e) {
+      const rect = sigCanvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    sigCanvas.addEventListener('pointerdown', (e) => {
+      sigCanvas.setPointerCapture(e.pointerId);
+      isDrawing = true;
+      const pos = getPos(e);
+      lastX = pos.x;
+      lastY = pos.y;
+      sigCtx.beginPath();
+      sigCtx.moveTo(lastX, lastY);
+      padPlaceholder.style.display = 'none';
+    });
+
+    sigCanvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing) return;
+      const pos = getPos(e);
+      sigCtx.lineTo(pos.x, pos.y);
+      sigCtx.stroke();
+      lastX = pos.x;
+      lastY = pos.y;
+      hasSignature = true;
+    });
+
+    function finishStroke(e) {
+      if (!isDrawing) return;
+      isDrawing = false;
+      try { sigCanvas.releasePointerCapture(e.pointerId); } catch (_) {}
+      updateSignatureOnDoc();
+    }
+
+    sigCanvas.addEventListener('pointerup', finishStroke);
+    sigCanvas.addEventListener('pointercancel', finishStroke);
+
+    function updateSignatureOnDoc() {
+      if (!hasSignature) {
+        draggableSig.style.display = 'none';
+        return;
+      }
+      sigOverlayImg.src = sigCanvas.toDataURL('image/png');
+      draggableSig.style.display = 'block';
+    }
+
+    document.getElementById('clearSigBtn').addEventListener('click', () => {
+      const rect = padContainer.getBoundingClientRect();
+      sigCtx.clearRect(0, 0, rect.width, rect.height);
+      hasSignature = false;
+      padPlaceholder.style.display = 'flex';
+      draggableSig.style.display = 'none';
+    });
+
+    // גרירת החתימה על גבי תעודת המשלוח
+    let dragActive = false;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+
+    draggableSig.addEventListener('pointerdown', (e) => {
+      draggableSig.setPointerCapture(e.pointerId);
+      dragActive = true;
+      draggableSig.classList.add('dragging');
+      const sigRect = draggableSig.getBoundingClientRect();
+      dragOffsetX = e.clientX - sigRect.left;
+      dragOffsetY = e.clientY - sigRect.top;
+    });
+
+    draggableSig.addEventListener('pointermove', (e) => {
+      if (!dragActive) return;
+      const paperRect = documentPaper.getBoundingClientRect();
+      let newLeft = e.clientX - paperRect.left - dragOffsetX;
+      let newTop = e.clientY - paperRect.top - dragOffsetY;
+
+      newLeft = Math.max(0, Math.min(newLeft, paperRect.width - draggableSig.offsetWidth));
+      newTop = Math.max(0, Math.min(newTop, paperRect.height - draggableSig.offsetHeight));
+
+      draggableSig.style.left = newLeft + 'px';
+      draggableSig.style.top = newTop + 'px';
+      draggableSig.style.bottom = 'auto';
+    });
+
+    draggableSig.addEventListener('pointerup', (e) => {
+      dragActive = false;
+      draggableSig.classList.remove('dragging');
+      try { draggableSig.releasePointerCapture(e.pointerId); } catch (_) {}
+    });
+
+    // סנכרון שדות לתבנית
+    metaDocNum.addEventListener('input', () => {
+      document.getElementById('tplDocNum').textContent = metaDocNum.value || '---';
+    });
+    metaCustomer.addEventListener('input', () => {
+      document.getElementById('tplCustomer').value = metaCustomer.value;
+    });
+    document.getElementById('tplCustomer').addEventListener('input', (e) => {
+      metaCustomer.value = e.target.value;
+    });
+
+    // טעינת קובץ PDF או תמונה מחשבשבת
+    document.getElementById('fileInput').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const baseName = file.name.replace(/\.[^/.]+$/, '');
+      const numMatch = baseName.match(/\d{5,}/);
+      if (numMatch) metaDocNum.value = numMatch[0];
+
+      document.getElementById('builtinTemplateLayer').style.display = 'none';
+      document.getElementById('uploadedMediaLayer').style.display = 'block';
+      document.getElementById('docBadge').textContent = 'קובץ נטען: ' + file.name;
+
+      const pdfCanvas = document.getElementById('pdfRenderCanvas');
+      const imgPreview = document.getElementById('uploadedImagePreview');
+
+      if (file.type === 'application/pdf') {
+        imgPreview.style.display = 'none';
+        pdfCanvas.style.display = 'block';
+        const arrayBuffer = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+        const page = await pdf.getPage(1);
+        const viewport = page.getViewport({ scale: 1.6 });
+        pdfCanvas.width = viewport.width;
+        pdfCanvas.height = viewport.height;
+        await page.render({ canvasContext: pdfCanvas.getContext('2d'), viewport }).promise;
+        showToast('קובץ PDF נטען בהצלחה! כעת ניתן להחתים.');
+      } else {
+        pdfCanvas.style.display = 'none';
+        imgPreview.style.display = 'block';
+        imgPreview.src = URL.createObjectURL(file);
+        showToast('תמונת התעודה נטענה בהצלחה!');
+      }
+    });
+
+    document.getElementById('resetTemplateBtn').addEventListener('click', () => {
+      document.getElementById('uploadedMediaLayer').style.display = 'none';
+      document.getElementById('builtinTemplateLayer').style.display = 'block';
+      document.getElementById('docBadge').textContent = 'תבנית מוכנה';
+    });
+
+    // הפקת תמונה סופית של התעודה החתומה
+    async function renderSignedDocumentImage() {
+      const hint = document.querySelector('.drag-hint');
+      if (hint) hint.style.display = 'none';
+      draggableSig.style.borderColor = 'transparent';
+      draggableSig.style.background = 'transparent';
+
+      const canvas = await html2canvas(documentPaper, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: '#ffffff'
+      });
+
+      if (hint) hint.style.display = '';
+      return canvas.toDataURL('image/png');
+    }
+
+    function downloadDataUrl(dataUrl, filename) {
+      const a = document.createElement('a');
+      a.href = dataUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    async function copyImageToClipboard(dataUrl) {
+      try {
+        const res = await fetch(dataUrl);
+        const blob = await res.blob();
+        await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    // שיתוף בוואטסאפ
+    document.getElementById('shareWhatsappBtn').addEventListener('click', async () => {
+      const docNum = metaDocNum.value || 'ללא מספר';
+      const customer = metaCustomer.value || 'לקוח';
+      const dataUrl = await renderSignedDocumentImage();
+      const fileName = `תעודת_משלוח_חתומה_${docNum}.png`;
+
+      const copied = await copyImageToClipboard(dataUrl);
+      if (!copied) downloadDataUrl(dataUrl, fileName);
+
+      const text = encodeURIComponent(
+        `שלום, מצורפת תעודת משלוח חתומה מס' ${docNum} עבור ${customer} (יוחנן ליפשיץ ושות' בע"מ).`
+      );
+      let phone = metaPhone.value.replace(/\D/g, '');
+      if (phone.startsWith('0')) phone = '972' + phone.slice(1);
+
+      const waUrl = phone
+        ? `https://wa.me/${phone}?text=${text}`
+        : `https://wa.me/?text=${text}`;
+
+      showToast(copied ? 'התעודה החתומה הועתקה! הדבק (Ctrl+V) בוואטסאפ ושלח.' : 'התעודה ירדה למחשב — צרף אותה בוואטסאפ.');
+      window.open(waUrl, '_blank');
+    });
+
+    // שיתוף ב-Gmail
+    document.getElementById('shareGmailBtn').addEventListener('click', async () => {
+      const docNum = metaDocNum.value || 'ללא מספר';
+      const customer = metaCustomer.value || 'לקוח';
+      const email = metaEmail.value.trim();
+      const dataUrl = await renderSignedDocumentImage();
+      const fileName = `תעודת_משלוח_חתומה_${docNum}.png`;
+
+      downloadDataUrl(dataUrl, fileName);
+
+      const subject = encodeURIComponent(`תעודת משלוח חתומה מס' ${docNum} - ${customer}`);
+      const body = encodeURIComponent(
+        `שלום רב,\n\nמצורפת תעודת משלוח חתומה מס' ${docNum} עבור ${customer}.\nקובץ התעודה החתומה ירד למחשב בשם "${fileName}" — יש לצרף אותו להודעה.\n\nבברכה,\nיוחנן ליפשיץ ושות' בע"מ`
+      );
+
+      const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(email)}&su=${subject}&body=${body}`;
+      showToast('הקובץ ירד למחשב ונפתח חלון Gmail — גרור את הקובץ להודעה.');
+      window.open(gmailUrl, '_blank');
+    });
+
+    // הורדת PNG
+    document.getElementById('downloadPngBtn').addEventListener('click', async () => {
+      const docNum = metaDocNum.value || 'חתומה';
+      const dataUrl = await renderSignedDocumentImage();
+      downloadDataUrl(dataUrl, `תעודת_משלוח_${docNum}.png`);
+      showToast('תעודת המשלוח החתומה הורדה למחשב!');
+    });
+
+    // הדפסה / PDF
+    document.getElementById('printPdfBtn').addEventListener('click', () => {
+      window.print();
+    });
+
+    // ניהול ארכיון מקומי
+    const STORAGE_KEY = 'lifshitz_signed_delivery_notes_v1';
+
+    function loadArchive() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveArchive(items) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+      renderArchive();
+    }
+
+    document.getElementById('saveArchiveBtn').addEventListener('click', async () => {
+      if (!hasSignature) {
+        showToast('יש לחתום על משטח החתימה לפני השמירה.');
+        return;
+      }
+      const dataUrl = await renderSignedDocumentImage();
+      const items = loadArchive();
+      items.unshift({
+        id: Date.now(),
+        docNum: metaDocNum.value || 'ללא מספר',
+        customer: metaCustomer.value || 'לקוח',
+        date: new Date().toLocaleString('he-IL'),
+        image: dataUrl
+      });
+      saveArchive(items);
+      showToast('התעודה החתומה נשמרה בארכיון בהצלחה!');
+    });
+
+    function renderArchive() {
+      const items = loadArchive();
+      document.getElementById('archiveCount').textContent = items.length;
+      const list = document.getElementById('archiveList');
+      list.innerHTML = '';
+
+      if (!items.length) {
+        list.innerHTML = '<p style="color:var(--text-muted); font-size:14px;">עדיין לא נשמרו תעודות חתומות בארכיון.</p>';
+        return;
+      }
+
+      items.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'archive-card';
+        card.innerHTML = `
+          <div class="archive-card-header">
+            <div>
+              <h4>תעודת משלוח #${item.docNum}</h4>
+              <span>${item.customer} | ${item.date}</span>
+            </div>
+          </div>
+          <div class="archive-card-actions">
+            <button class="btn" onclick="downloadArchiveItem(${item.id})">⬇️ הורד</button>
+            <button class="btn btn-whatsapp" onclick="whatsappArchiveItem(${item.id})">💬 וואטסאפ</button>
+            <button class="btn btn-email" onclick="gmailArchiveItem(${item.id})">✉️ Gmail</button>
+            <button class="btn btn-danger" onclick="deleteArchiveItem(${item.id})">🗑️</button>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    window.downloadArchiveItem = (id) => {
+      const item = loadArchive().find(x => x.id === id);
+      if (item) downloadDataUrl(item.image, `תעודת_משלוח_${item.docNum}.png`);
+    };
+
+    window.whatsappArchiveItem = async (id) => {
+      const item = loadArchive().find(x => x.id === id);
+      if (!item) return;
+      const copied = await copyImageToClipboard(item.image);
+      if (!copied) downloadDataUrl(item.image, `תעודת_משלוח_${item.docNum}.png`);
+      const text = encodeURIComponent(`תעודת משלוח חתומה מס' ${item.docNum} עבור ${item.customer}`);
+      window.open(`https://wa.me/?text=${text}`, '_blank');
+    };
+
+    window.gmailArchiveItem = (id) => {
+      const item = loadArchive().find(x => x.id === id);
+      if (!item) return;
+      const fileName = `תעודת_משלוח_${item.docNum}.png`;
+      downloadDataUrl(item.image, fileName);
+      const subject = encodeURIComponent(`תעודת משלוח חתומה מס' ${item.docNum} - ${item.customer}`);
+      const body = encodeURIComponent(`מצורפת תעודת משלוח חתומה מס' ${item.docNum} עבור ${item.customer} (הקובץ ירד למחשב בשם ${fileName}).`);
+      window.open(`https://mail.google.com/mail/?view=cm&fs=1&su=${subject}&body=${body}`, '_blank');
+    };
+
+    window.deleteArchiveItem = (id) => {
+      const items = loadArchive().filter(x => x.id !== id);
+      saveArchive(items);
+      showToast('הרשומה נמחקה מהארכיון.');
+    };
+
+    renderArchive();
+  </script>
+</body>
+</html>
